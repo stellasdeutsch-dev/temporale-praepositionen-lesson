@@ -92,7 +92,6 @@ button{font:inherit;color:inherit}
 .circ:hover{background:var(--ink);color:var(--paper)}
 .circ:disabled{opacity:.25;pointer-events:none}
 .circ svg{width:16px;height:16px}
-.arrows{display:flex;gap:8px}
 
 /* decorative leaves */
 .band{position:relative;padding-block:22px}
@@ -242,11 +241,12 @@ button{font:inherit;color:inherit}
 
 /* ---------- tiles ---------- */
 .row-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:20px}
-.tiles{display:grid;grid-auto-flow:column;grid-auto-columns:84%;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.tiles::-webkit-scrollbar{display:none}
-@media (min-width:820px){.tiles{grid-auto-flow:row;grid-template-columns:repeat(3,1fr);overflow:visible}}
-.tile{scroll-snap-align:start;position:relative;border-radius:16px;overflow:hidden;aspect-ratio:4/4.5;color:var(--paper);isolation:isolate}
+.tiles{display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:560px){.tiles{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:820px){.tiles{grid-template-columns:repeat(3,1fr)}}
+.tile{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:4/4.5;color:var(--paper);isolation:isolate}
 .tile::after{content:"";position:absolute;inset:0;z-index:-1;opacity:.5;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@media (max-width:559px){.tile{aspect-ratio:1/1}}
 .t-im{background:linear-gradient(165deg,#5A7A4E 0%,#2E4430 70%)}
 .t-am{background:linear-gradient(165deg,#9A8752 0%,#44492F 72%)}
 .t-um{background:linear-gradient(165deg,#617068 0%,#26332A 72%)}
@@ -264,9 +264,8 @@ button{font:inherit;color:inherit}
 /* ---------- timeline ---------- */
 .tl-card{margin-top:26px;background:var(--bg);border-radius:20px;padding:16px;color:var(--paper)}
 @media (min-width:700px){.tl-card{padding:26px 28px}}
-.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-@media (min-width:900px){.chips{flex-wrap:wrap}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+@media (max-width:699px){.chips{gap:6px}.chip{padding:9px 13px}}
 .chip{flex:none;border:1px solid var(--line-d);background:transparent;color:var(--paper);border-radius:999px;padding:10px 17px;font:500 var(--t-sm)/1 var(--f-head);cursor:pointer;transition:background .25s,color .25s,border-color .25s}
 .chip:hover{border-color:var(--paper-2)}
 .chip[aria-pressed="true"]{background:var(--paper);color:var(--ink);border-color:var(--paper)}
@@ -611,10 +610,6 @@ button{font:inherit;color:inherit}
       <div class="head" style="margin-bottom:0">
         <h2 class="h2">Комната, лист, циферблат</h2>
         <p class="eyebrow">Три картинки вместо таблицы</p>
-      </div>
-      <div class="arrows">
-        <button class="circ" data-scroll="#tiles" data-dir="-1" aria-label="Назад"><svg><use href="#i-l"/></svg></button>
-        <button class="circ" data-scroll="#tiles" data-dir="1" aria-label="Дальше"><svg><use href="#i-r"/></svg></button>
       </div>
     </div>
     <div class="tiles" id="tiles">
@@ -1026,12 +1021,6 @@ button{font:inherit;color:inherit}
     onView(stage, () => setTimeout(startAuto, 1200), .6);
   })();
 
-  /* ---------- horizontal scrollers ---------- */
-  $$('[data-scroll]').forEach(b => b.addEventListener('click', () => {
-    const t = $(b.dataset.scroll); const card = t.firstElementChild;
-    t.scrollBy({ left: (+b.dataset.dir) * (card ? card.getBoundingClientRect().width + 10 : t.clientWidth * .8), behavior: reduce ? 'auto' : 'smooth' });
-  }));
-
   /* ---------- timeline ---------- */
   (() => {
     const ticks = $('#tlTicks');
@@ -1107,7 +1096,6 @@ button{font:inherit;color:inherit}
       let i = keys.indexOf(curK);
       auto = setInterval(() => {
         i = (i + 1) % keys.length; pick(keys[i]);
-        const c = chips.children[i]; chips.scrollTo({ left: c.offsetLeft - 16, behavior: 'smooth' });
         if (i === keys.indexOf('seit')) { clearInterval(auto); auto = null; }
       }, 3400);
     }, .6);
